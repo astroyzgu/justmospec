@@ -11,5 +11,7 @@ observed-spectra.fits
 redrock.fits
 rrdetails.h5
 *.png
+!redshift_successful_rate_4x900s.png
+!redshift-difference-4x900s.png
 
 .ipynb_checkpoints/
