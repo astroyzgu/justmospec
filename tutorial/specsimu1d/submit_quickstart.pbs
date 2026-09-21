@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -N qs_n100
+#PBS -q debug
+#PBS -l nodes=1:ppn=8,mem=40gb,walltime=03:00:00
+#PBS -o /home/yzgu/work/work-just/just_mospec/tutorial/specsimu1d/run_n100.o${PBS_JOBID}
+#PBS -e /home/yzgu/work/work-just/just_mospec/tutorial/specsimu1d/run_n100.e${PBS_JOBID}
+
+set -eo pipefail
+
+module load anaconda/anaconda3
+source /opt/conda/conda-4.12.0/etc/profile.d/conda.sh
+conda activate py312
+
+cd "$PBS_O_WORKDIR"
+
+# Avoid fake "NERSC login node" (caps rrdesi --mp to 4)
+unset NERSC_HOST
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+export PYTHONUNBUFFERED=1
+
+NSPEC="${NSPEC:-100}"
+NPROC="${NPROC:-8}"
+SAVETO="${SAVETO:-./run_n100}"
+SEED="${SEED:-1}"
+
+mkdir -p "$SAVETO"
+
+echo "HOST=$(hostname)"
+echo "NSPEC=${NSPEC}  NPROC=${NPROC}  SAVETO=${SAVETO}  SEED=${SEED}"
+echo "PBS_JOBID=${PBS_JOBID:-}"
+echo "start=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+which python rrdesi
+
+/usr/bin/time -v python quickstart.py \
+  --nspec "$NSPEC" \
+  --saveto "$SAVETO" \
+  --nproc "$NPROC" \
+  --seed "$SEED"
+
+echo "end=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "runtime.txt:"
+cat "$SAVETO/runtime.txt"
